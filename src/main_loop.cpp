@@ -713,9 +713,12 @@ void MainLoop::run()
             TimePoint frame_end = std::chrono::steady_clock::now();
             double frame_time = convertToTime(frame_end, frame_start) * 0.001;
             const double current_fps = 1.0 / frame_time;
-            const double max_fps =
-                (irr_driver->isRecording() && UserConfigParams::m_limit_game_fps) ?
-                UserConfigParams::m_record_fps : UserConfigParams::m_max_fps;
+            double max_fps = UserConfigParams::m_max_fps;
+            if (irr_driver->isRecording() && UserConfigParams::m_limit_game_fps)
+                max_fps = UserConfigParams::m_record_fps;
+            else if (max_fps < 60 && !GUIEngine::isNoGraphics() &&
+                     StateManager::get()->getGameState() == GUIEngine::MENU)
+                max_fps = 60;
 
             // Throttle fps if more than maximum, which can reduce
             // the noise the fan on a graphics card makes.
